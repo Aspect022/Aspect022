@@ -18,13 +18,26 @@
 
 <br/>
 
+### Trophy cabinet
+
+<a href="https://jayeshrl.vercel.app/"><img width="400" alt="Four hackathon podiums: first at CelestAI and DASHACK, second at TechFlix, third at Open Source Connect" src="./assets/podium.svg" /></a>
+<a href="https://www.git-ranker.com/en/users/Aspect022"><img width="400" alt="Gold tier on Git Ranker" src="./assets/rank.svg" /></a>
+<a href="https://github.com/search?q=author%3AAspect022+is%3Apr+is%3Amerged+-user%3AAspect022&type=pullrequests"><img width="400" alt="28 pull requests merged into 7 open source projects" src="./assets/merges.svg" /></a>
+<a href="https://github.com/Aspect022?tab=achievements"><img width="400" alt="GitHub achievements: Pull Shark x2, Pair Extraordinaire, Quickdraw, YOLO" src="./assets/unlocked.svg" /></a>
+
+<br/>
+
 ### What's in orbit
 
 <img width="100%" alt="Python, PyTorch, LangGraph, MCP, RAG, FastAPI, quantum ML, spiking networks, TypeScript, Next.js, React, Java, Spring Boot, Kafka, PostgreSQL, Docker, AWS" src="./assets/stack.svg" />
 
 <br/>
 
-### My commits, being eaten
+### Me and GitHub
+
+<img width="100%" alt="A 3D city built from my 2026 GitHub contributions, one building per day" src="./assets/city.svg" />
+
+I keep building. The snake keeps snacking.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Aspect022/Aspect022/output/github-contribution-grid-snake-dark.svg" />
