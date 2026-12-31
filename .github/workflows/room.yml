@@ -1,0 +1,52 @@
+name: Update Room
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+  issues:
+    types: [opened]
+  push:
+    branches: [main]
+    paths: ["scripts/**", ".github/workflows/room.yml"]
+
+permissions:
+  contents: write
+  issues: write
+
+# One at a time. Each run handles every open request, so none get lost.
+concurrency:
+  group: room
+
+jobs:
+  update:
+    if: github.event_name != 'issues' || contains(fromJSON('["pet the cat", "flip the lights"]'), github.event.issue.title)
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Load the previous state
+        run: |
+          mkdir -p out/room
+          if git fetch -q --depth 1 origin room; then
+            git show FETCH_HEAD:state.json > out/room/state.json
+          fi
+
+      - name: Draw the room
+        run: python3 scripts/update_room.py out/room
+
+      - name: Publish to the room branch
+        working-directory: out/room
+        run: |
+          git init -q -b room
+          git add .
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Update room"
+          git push -qf "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}" room
+
+      - name: Thank visitors
+        run: |
+          while read -r n; do
+            gh issue close "$n" --comment "Done, thanks for stopping by! The room catches up in a few minutes."
+          done < out/handled.txt
