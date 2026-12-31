@@ -9,7 +9,7 @@
 <sub>The weather and the commits are live. The cat does whatever it wants.</sub>
 
 <a href="https://jayeshrl.vercel.app/"><img height="46" alt="Portfolio" src="./assets/btn-portfolio.svg" /></a>
-<a href="https://linkedin.com/in/jayesh-rl-748059291"><img height="46" alt="LinkedIn" src="./assets/btn-linkedin.svg" /></a>
+<a href="https://www.linkedin.com/in/jayesh-rl/"><img height="46" alt="LinkedIn" src="./assets/btn-linkedin.svg" /></a>
 <a href="https://scholar.google.com/citations?user=Uf3JNWgAAAAJ"><img height="46" alt="Papers" src="./assets/btn-scholar.svg" /></a>
 <a href="mailto:jayeshrl2005@gmail.com"><img height="46" alt="Say hi" src="./assets/btn-email.svg" /></a>
 
@@ -26,7 +26,7 @@
 
 ### Meanwhile, in the lab
 
-<a href="https://github.com/Aspect022/CardioEquation"><img width="400" alt="CardioEquation: your heartbeat, written as an equation" src="./assets/cardioequation.svg" /></a>
+<img width="400" alt="CardioEquation: your heartbeat, written as an equation" src="./assets/cardioequation.svg" />
 <a href="https://github.com/Aspect022/TNBC-DT"><img width="400" alt="TNBC-DT: a tumor's digital twin, built to predict chemo response" src="./assets/tnbc.svg" /></a>
 
 <br/>
