@@ -183,7 +183,7 @@ def pet_plaque(pets):
     def d(a):
         a.rect(67, 69, 23, 15, "#8A5A48"), a.rect(68, 70, 21, 13, "#F6EFDC")
         n = str(pets) if pets < 10000 else "9999+"
-        a.text(68 + (21 - width(n)) // 2, 71, n, "#6B3A2E"), a.text(71, 77, "PETS", CO)
+        a.text(68 + (21 - width(n)) // 2, 71, n, "#6B3A2E"), a.text(73 if pets == 1 else 71, 77, "PET" if pets == 1 else "PETS", CO)
     return d
 
 
@@ -404,7 +404,7 @@ def build(data, part):
         parts += [layer(shelf(data["books"])), "" if on else dark]
 
     title = {
-        "left": f"A pixel-art window with the weather outside right now: {data['label'].lower()}. A cat on the sill, petted {data['pets']} times.",
+        "left": f"A pixel-art window with the weather outside right now: {data['label'].lower()}. A cat on the sill, petted {data['pets']} time{'' if data['pets'] == 1 else 's'}.",
         "middle": "Me at my desk, my latest commits scrolling on the monitor, a kitten riding the robot vacuum",
         "right": "A bookshelf with four hackathon trophies and one book for every public repo",
     }[part]
