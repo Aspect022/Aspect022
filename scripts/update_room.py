@@ -1,11 +1,9 @@
-"""Refresh the pixel room: the weather outside, my latest public commits, my repos,
-and whatever visitors asked for by opening an issue.
+"""Refresh the pixel room: the weather outside, my latest public commits, my repos.
 
     python scripts/update_room.py OUT_DIR
 
-OUT_DIR/state.json, if there, is the previous state. It keeps the pet count and
-stands in for any service that is down. Issue numbers that were acted on are
-written to OUT_DIR/../handled.txt so the workflow can close them.
+OUT_DIR/state.json, if there, is the previous state. It stands in for any
+service that is down.
 """
 import json
 import os
@@ -20,10 +18,8 @@ from pathlib import Path
 
 from pixel_room import SLICES, build
 
-USER = REPO = "Aspect022"
+USER = "Aspect022"
 LAT, LON = 12.97, 77.59
-# Exact issue titles. Anything else a visitor types is ignored.
-ACTIONS = {"pet the cat": "PETTED THE CAT", "flip the lights": "HIT THE LIGHTS"}
 WEATHER = [  # highest WMO code covered, scene in the window, words on the sign
     (1, "clear", "CLEAR"), (2, "clouds", "CLOUDY"), (3, "clouds", "OVERCAST"), (48, "fog", "FOGGY"),
     (57, "rain", "DRIZZLE"), (67, "rain", "RAIN"), (77, "snow", "SNOW"), (82, "rain", "SHOWERS"),
@@ -57,10 +53,11 @@ def weather():
     return {"temp": now["temperature_2m"], "scene": scene, "label": label}
 
 
-def is_day():
+def clock():
     """Fixed hours are close enough this near the equator, and this can't go down."""
     now = datetime.now(timezone(timedelta(hours=5, minutes=30)))
-    return 6 * 60 + 20 <= now.hour * 60 + now.minute < 18 * 60 + 20
+    minutes = now.hour * 60 + now.minute
+    return {"day": 6 * 60 + 20 <= minutes < 18 * 60 + 20, "lights": now.hour >= 6}  # lights out at midnight
 
 
 def commits(limit=8):
@@ -83,47 +80,23 @@ def books():
     return {"books": dict(langs)} if langs else {}
 
 
-def visitors(state):
-    issues = get(f"https://api.github.com/repos/{USER}/{REPO}/issues?state=open&sort=created&direction=asc&per_page=100")
-    handled = []
-    for i in issues:
-        title = i["title"].strip().lower()
-        if title not in ACTIONS or "pull_request" in i:
-            continue
-        if title == "pet the cat":
-            state["pets"] += 1
-        else:
-            state["lights"] = not state["lights"]
-        state["visitors"] = [[i["user"]["login"], ACTIONS[title]], *state["visitors"]][:3]
-        handled.append(i["number"])
-    return handled
-
-
 def main(out):
     out.mkdir(parents=True, exist_ok=True)
     saved = out / "state.json"
     state = {
-        "pets": 0, "lights": True, "visitors": [], "books": {}, "commits": [],
-        "temp": None, "day": False, "scene": "clear", "label": "OFFLINE",
+        "books": {}, "commits": [], "temp": None, "scene": "clear", "label": "OFFLINE",
     }
     if saved.exists():
-        state |= json.loads(saved.read_text())
-    for source in (weather, commits, books):
+        state |= {k: v for k, v in json.loads(saved.read_text()).items() if k in state}
+    for source in (weather, commits, books, clock):
         try:
             state |= source()
         except Exception as e:  # keep the last good value
             print(f"::warning::{source.__name__} failed, keeping the previous value: {e}")
-    state["day"] = is_day()
-    try:
-        handled = visitors(state)
-    except Exception as e:
-        handled = []
-        print(f"::warning::could not read issues: {e}")
     for part in SLICES:
         (out / f"{part}.svg").write_text(build(state, part), encoding="utf-8")
     saved.write_text(json.dumps(state, indent=1, ensure_ascii=False))
-    (out.parent / "handled.txt").write_text("".join(f"{n}\n" for n in handled))
-    print(f"{state['temp']} {state['label']}, {len(state['commits'])} commits, {state['pets']} pets, handled {handled}")
+    print(f"{state['temp']} {state['label']}, {len(state['commits'])} commits, lights {'on' if state['lights'] else 'off'}")
 
 
 if __name__ == "__main__":

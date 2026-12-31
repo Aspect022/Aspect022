@@ -179,14 +179,6 @@ def neon_pad(lit):
     return lambda a: a.sprite(97, 12, PAD, pal)
 
 
-def pet_plaque(pets):
-    def d(a):
-        a.rect(67, 69, 23, 15, "#8A5A48"), a.rect(68, 70, 21, 13, "#F6EFDC")
-        n = str(pets) if pets < 10000 else "9999+"
-        a.text(68 + (21 - width(n)) // 2, 71, n, "#6B3A2E"), a.text(73 if pets == 1 else 71, 77, "PET" if pets == 1 else "PETS", CO)
-    return d
-
-
 HEART = [".h.h.", "hhhhh", "hhhhh", ".hhh.", "..h.."]
 
 
@@ -290,12 +282,55 @@ def tail(up):
     return d
 
 
+ORANGE = {"o": "#F29E4C", "d": "#C9702F", "w": "#FFF3DC", "e": "#1F7A55", "n": "#E57A8A", "x": "#5E3A34"}
+STRIDE = [
+    "o..............o.o.", "oo.............ooo.", ".o............ooooo", ".oo...........ooeoo", "..o...........oowwn", "..oodoodoodoooooww.",
+    "...ooodoodooooooo..", "...oooooooooooow...", "...ooowwwwwwoooo...",
+]
+LEGS = [["...oo.oo....oo.oo..", "..oo...oo..oo...oo.", "..w.....w..w.....w."], ["....ooo......ooo...", "....ooo......ooo...", "....w.w......w.w..."]]
+CURLED = [
+    ".....ooooo.......", "...oodoodoo..o.o.", "..odoodooodo.ooo.", ".oodoodoooodooooo", ".oooooooooodoxoxo", ".ooooooooooowwnww", "dddddooooooowwww.", ".wddddddooooooo..",
+]
+STRETCH = [
+    ".o...............", ".oo..............", "..o..ooo.........", "...oodooo...o.o..", "...ooodoodo.ooo..", "...oooodoodooooo.", "...ooo.oodooooeoo",
+    "...oo...ooooowwn.", "...oo....oooooww.", "...ww...oooooww..",
+]
+
+
+def flip(rows):
+    return [row[::-1] for row in rows]
+
+
+def cat_life():
+    """One 48 second loop: sit, stroll, sit, hop on the warm TV, nap, stretch, stroll back.
+
+    Each pose is a group that is only visible for its share of the loop (CSS classes c-*).
+    """
+    def pose(rows, x, y):
+        return lambda a: a.sprite(x, y, rows, ORANGE)
+
+    sit = layer(tail(True), "ab slow") + layer(tail(False), "ba slow") + layer(cat(False), "op") + layer(cat(True), "shut")
+    left = layer(pose(flip(STRIDE + LEGS[0]), 0, 50), "ab step") + layer(pose(flip(STRIDE + LEGS[1]), 0, 50), "ba step")
+    right = layer(pose(STRIDE + LEGS[0], 0, 50), "ab step") + layer(pose(STRIDE + LEGS[1], 0, 50), "ba step")
+    nap = layer(pose(CURLED, 42, 63), "ab slow") + layer(pose([CURLED[0].replace("o", ".")] + CURLED[1:], 42, 63), "ba slow")
+    zs = "".join(layer(lambda a, x=x, y=y: a.sprite(x, y, ["zzzz", "..z.", ".z..", "zzzz"], {"z": "#EAF6FB"}), "zz", f"animation-delay:-{i * 1.5}s") for i, (x, y) in enumerate(((61, 58), (65, 61))))
+    return (
+        f'<g class="c-sit">{sit}{layer(heart(66, 38), "hrt")}</g>'
+        f'<g class="c-sit2"><g transform="translate(-44 0)">{sit}</g></g>'
+        f'<g class="c-left"><g class="m-left">{left}</g></g>'
+        f'<g class="c-right"><g class="m-right">{right}</g></g>'
+        f'<g class="c-nap">{nap}{zs}</g>'
+        f'<g class="c-str">{layer(pose(STRETCH, 42, 61))}</g>'
+        f'<g class="c-back"><g class="m-back">{right}</g></g>'
+    )
+
+
 def clean(s):
     s = "".join(c if c in FONT else " " for c in s.upper().replace("`", "'"))
     return " ".join(s.split())
 
 
-def commit_lines(commits, visitors):
+def commit_lines(commits):
     """Rows of (text, colour, has a prompt) for the monitor."""
     fit, rows = SW - 8, []
     for repo, msg in commits:
@@ -319,14 +354,6 @@ def commit_lines(commits, visitors):
                 out[1] = out[1][:-1]
             out[1] = out[1].rstrip() + ".."
         rows += [(o, "#C9D8E4", False) for o in out] + [("", "", False)]
-    if visitors:
-        rows.append(("VISITORS", "#FF5FA2", True))
-        for user, did in visitors:
-            name = clean(user)
-            while width(f"{name} {did}") > fit:
-                name = name[:-1]
-            rows.append((f"{name} {did}", "#C9D8E4", False))
-        rows.append(("", "", False))
     return rows
 
 
@@ -341,6 +368,18 @@ CSS = """
 .bolt{animation:bolt 6s steps(1) infinite;opacity:0}@keyframes bolt{0%{opacity:0}60%{opacity:.9}61.5%{opacity:0}63%{opacity:.6}64%{opacity:0}}
 .cl{animation:cl 52s steps(104) infinite}@keyframes cl{from{transform:translateX(-22px)}to{transform:translateX(82px)}}
 .rgb{animation:rgb 6s steps(12) infinite}@keyframes rgb{to{filter:hue-rotate(360deg)}}
+.step{animation-duration:.6s}.ba.step{animation-delay:-.3s}
+.c-sit{animation:c-sit 48s steps(1) infinite}@keyframes c-sit{0%{opacity:1}22%{opacity:0}91%{opacity:1}}
+.c-left{animation:c-left 48s steps(1) infinite;opacity:0}@keyframes c-left{0%{opacity:0}22%{opacity:1}34%{opacity:0}}
+.c-sit2{animation:c-sit2 48s steps(1) infinite;opacity:0}@keyframes c-sit2{0%{opacity:0}34%{opacity:1}46%{opacity:0}}
+.c-right{animation:c-right 48s steps(1) infinite;opacity:0}@keyframes c-right{0%{opacity:0}46%{opacity:1}56%{opacity:0}}
+.c-nap{animation:c-nap 48s steps(1) infinite;opacity:0}@keyframes c-nap{0%{opacity:0}56%{opacity:1}82%{opacity:0}}
+.c-str{animation:c-str 48s steps(1) infinite;opacity:0}@keyframes c-str{0%{opacity:0}82%{opacity:1}86%{opacity:0}}
+.c-back{animation:c-back 48s steps(1) infinite;opacity:0}@keyframes c-back{0%{opacity:0}86%{opacity:1}91%{opacity:0}}
+.m-left{animation:m-left 48s infinite}@keyframes m-left{0%,22%{transform:translateX(53px);animation-timing-function:steps(42)}34%,100%{transform:translateX(11px)}}
+.m-right{animation:m-right 48s infinite}@keyframes m-right{0%,46%{transform:translate(11px,0);animation-timing-function:steps(29)}54.6%{transform:translate(40px,0);animation-timing-function:steps(3)}55.2%{transform:translate(41px,-3px);animation-timing-function:steps(6)}56%,100%{transform:translate(42px,9px)}}
+.m-back{animation:m-back 48s infinite}@keyframes m-back{0%,86%{transform:translate(42px,9px);animation-timing-function:steps(6)}86.8%{transform:translate(44px,-3px);animation-timing-function:steps(3)}87.4%{transform:translate(45px,0);animation-timing-function:steps(9)}91%,100%{transform:translate(54px,0)}}
+.zz{animation:zz 3s steps(8) infinite}@keyframes zz{from{transform:translate(0,0);opacity:1}to{transform:translate(4px,-10px);opacity:0}}
 .hrt{animation:hrt 4s steps(12) infinite;opacity:0}@keyframes hrt{0%{transform:translateY(0);opacity:1}45%{transform:translateY(-12px);opacity:1}50%,100%{transform:translateY(-12px);opacity:0}}
 .tr{animation:tr 24s infinite;transform:translateX(-30px)}@keyframes tr{0%,20%{transform:translateX(-20px);animation-timing-function:steps(110)}60%,100%{transform:translateX(90px)}}
 .vac{animation:vac 26s infinite;transform:translateX(150px)}@keyframes vac{0%{transform:translateX(100px);animation-timing-function:steps(112)}46%{transform:translateX(212px)}50%{transform:translateX(212px);animation-timing-function:steps(112)}96%,100%{transform:translateX(100px)}}
@@ -352,7 +391,7 @@ CSS = """
 def build(data, part):
     x0, w = SLICES[part]
     day, scene, on = data["day"], data["scene"], data["lights"]
-    rows = commit_lines(data["commits"], data["visitors"]) or [("NOTHING YET", CY, True)]
+    rows = commit_lines(data["commits"]) or [("NOTHING YET", CY, True)]
     total = len(rows) * 7
 
     def log(a):
@@ -381,14 +420,12 @@ def build(data, part):
     dark = f'<path fill="#070A1C" opacity=".62" d="M{x0} 0h{w}v{H}h-{w}z"/>'
     if part == "left":
         parts += [
-            layer(furniture), layer(pet_plaque(data["pets"])), "" if on else dark,
+            layer(furniture), "" if on else dark,
             f'<g clip-path="url(#w)">{layer(lambda a: view(a, scene, day))}{layer(viaduct(day))}{layer(metro, "tr")}{sky_layers(scene, day)}</g>',
             layer(window_frame),
             layer(game(0), "ab"), layer(game(1), "ba"),
-            layer(tail(True), "ab slow"), layer(tail(False), "ba slow"), layer(cat(False), "op"), layer(cat(True), "shut"),
+            cat_life(),
         ]
-        if data["pets"]:
-            parts += [layer(heart(53, 38), "hrt"), layer(heart(66, 40), "hrt", "animation-delay:-2.2s")]
     elif part == "middle":
         parts += [
             layer(furniture),
@@ -404,7 +441,7 @@ def build(data, part):
         parts += [layer(shelf(data["books"])), "" if on else dark]
 
     title = {
-        "left": f"A pixel-art window with the weather outside right now: {data['label'].lower()}. A cat on the sill, petted {data['pets']} time{'' if data['pets'] == 1 else 's'}.",
+        "left": f"A pixel-art window with the weather outside right now: {data['label'].lower()}. A cat that sits, strolls and naps on the TV.",
         "middle": "Me at my desk, my latest commits scrolling on the monitor, a kitten riding the robot vacuum",
         "right": "A bookshelf with four hackathon trophies and one book for every public repo",
     }[part]

@@ -4,23 +4,18 @@ on:
   schedule:
     - cron: "17 * * * *"
   workflow_dispatch:
-  issues:
-    types: [opened]
   push:
     branches: [main]
     paths: ["scripts/**", ".github/workflows/room.yml"]
 
 permissions:
   contents: write
-  issues: write
 
-# One at a time. Each run handles every open request, so none get lost.
 concurrency:
   group: room
 
 jobs:
   update:
-    if: github.event_name != 'issues' || contains(fromJSON('["pet the cat", "flip the lights"]'), github.event.issue.title)
     runs-on: ubuntu-latest
     env:
       GITHUB_TOKEN: ${{ github.token }}
@@ -44,9 +39,3 @@ jobs:
           git add .
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Update room"
           git push -qf "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}" room
-
-      - name: Thank visitors
-        run: |
-          while read -r n; do
-            gh issue close "$n" --comment "Done, thanks for stopping by! The room catches up in a few minutes."
-          done < out/handled.txt
