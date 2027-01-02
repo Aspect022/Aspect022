@@ -1,0 +1,51 @@
+{
+ "books": {
+  "JavaScript": 4,
+  "Python": 18,
+  "TypeScript": 17,
+  "Java": 3,
+  "Jupyter Notebook": 2,
+  "Other": 1,
+  "HTML": 2,
+  "C#": 1
+ },
+ "commits": [
+  [
+   "Research2Text",
+   "Code writer: mark settings the paper does not state as our own choice"
+  ],
+  [
+   "Research2Text",
+   "Ask: always read the abstract, and find the results when someone asks how well it did"
+  ],
+  [
+   "LensAI",
+   "New cover picture for the demo video"
+  ],
+  [
+   "DevCentral",
+   "Don't lose the first click after writing a note"
+  ],
+  [
+   "DevCentral",
+   "Download the workspace as a backup file, and open one again"
+  ],
+  [
+   "MoneyFyi",
+   "Keep the statement in view while reading a finding"
+  ],
+  [
+   "MoneyFyi",
+   "Put the statement checker first, write messages for findings, and let people change the forecast"
+  ],
+  [
+   "Futurista",
+   "Phone app: use a Groq model that is still running"
+  ]
+ ],
+ "temp": 25.9,
+ "scene": "clear",
+ "label": "CLEAR",
+ "day": true,
+ "lights": true
+}
